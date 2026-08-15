@@ -34,13 +34,59 @@ const UserSchema = Schema(
     },
     department: {
       type: String,
-      required: [true, "Please provide department name"],
+      default: "General",
     },
     status: {
       type: String,
       enum: ["active", "inactive", "on-leave"],
       default: "active",
     },
+    employeeId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
+    nid: {
+      type: String,
+      trim: true,
+    },
+    presentAddress: {
+      type: String,
+      trim: true,
+    },
+    permanentAddress: {
+      type: String,
+      trim: true,
+    },
+    joiningDate: {
+      type: Date,
+    },
+    branch: {
+      type: String,
+      trim: true,
+    },
+    designation: {
+      type: String,
+      trim: true,
+    },
+    reportingAuthority: {
+      type: String,
+      trim: true,
+    },
+    salary: {
+      type: Number,
+    },
+    emergencyContact: {
+      type: String,
+      trim: true,
+    },
+    documents: [
+      {
+        name: { type: String, trim: true },
+        url: { type: String, trim: true },
+      }
+    ],
 
   },
   { timestamps: true }

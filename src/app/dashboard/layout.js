@@ -64,14 +64,14 @@ export default function DashboardLayout({ children }) {
 
   if (showLoading || !user) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-brand-offwhite dark:bg-brand-charcoal">
-        <span className="loading loading-spinner loading-lg text-brand-primary"></span>
+      <div className="flex h-screen w-screen items-center justify-center bg-base-200">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-brand-offwhite dark:bg-brand-charcoal transition-colors duration-300 text-brand-charcoal dark:text-brand-offwhite">
+    <div className="flex h-screen bg-base-200 text-base-content transition-colors duration-300">
       {/* Sidebar */}
       <Sidebar
         isSidebarOpen={isSidebarOpen}
@@ -94,17 +94,17 @@ export default function DashboardLayout({ children }) {
           {hasViewPermission ? (
             children
           ) : (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-8 bg-brand-white dark:bg-brand-charcoal rounded-3xl shadow-xl border border-brand-beige/50 dark:border-brand-dark-grey/50 max-w-xl mx-auto mt-12">
-              <div className="w-16 h-16 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center mb-5">
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-8 bg-base-100 rounded-3xl shadow-xl border border-base-300 max-w-xl mx-auto mt-12">
+              <div className="w-16 h-16 bg-error/10 text-error rounded-full flex items-center justify-center mb-5">
                 <FiLock className="text-3xl" />
               </div>
-              <h1 className="text-2xl font-bold mb-3 text-brand-black dark:text-brand-offwhite">Access Restricted</h1>
-              <p className="text-brand-dark-grey dark:text-brand-sage text-sm leading-relaxed max-w-sm mb-6">
+              <h1 className="text-2xl font-bold mb-3 text-base-content">Access Restricted</h1>
+              <p className="text-base-content/70 text-sm leading-relaxed max-w-sm mb-6">
                 You do not have permission to view this section. Please contact your administrator if you believe this is an error.
               </p>
               <button 
                 onClick={() => router.push("/dashboard/home")}
-                className="btn bg-brand-primary text-white border-none rounded-xl hover:bg-brand-secondary font-semibold text-xs px-6 py-2.5 transition-all duration-300 cursor-pointer"
+                className="btn btn-primary rounded-xl font-semibold text-xs px-6 py-2.5 transition-all duration-300 cursor-pointer"
               >
                 Go Back Home
               </button>

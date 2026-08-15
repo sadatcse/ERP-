@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEXFLOW Enterprise Garments ERP System</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <!-- Tailwind CSS 3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Socket.IO & Chart.js 4 -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Firebase Compat SDKs (v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <!-- Export Tools: XLSX & jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    /* Custom Scrollbars & Animations */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.7); }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    .nav-item-active {
+      background-color: rgba(2, 132, 199, 0.12);
+      color: #0284c7;
+      border-right: 3px solid #0284c7;
+      font-weight: 600;
+    }
+    .dark .nav-item-active {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border-right: 3px solid #38bdf8;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white">
+  
+  <div id="app" class="flex h-screen overflow-hidden">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 transition-all duration-300 z-30 shadow-2xl relative">
+      <!-- Logo & Brand Header -->
+      <div class="h-16 flex items-center justify-between px-4 bg-slate-950 border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white font-heading font-bold text-xl shadow-lg shadow-brand-500/30">
+            <i class="fa-solid fa-shirt"></i>
+          </div>
+          <div>
+            <h1 class="font-heading font-bold text-lg text-white leading-none">TEXFLOW</h1>
+            <span class="text-[10px] tracking-widest uppercase text-brand-400 font-semibold">Garments ERP Pro</span>
+          </div>
+        </div>
+        <button id="toggle-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu Links -->
+      <div class="flex-1 overflow-y-auto py-4 px-2 space-y-6">
+        
+        <!-- Main / Overview -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Overview</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('dashboard')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="dashboard">
+              <i class="fa-solid fa-chart-pie w-6 text-brand-400"></i>
+              <span class="flex-1">Executive Dashboard</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Organization & Governance -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Organization</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('companies')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="companies">
+              <i class="fa-solid fa-building w-6 text-blue-400"></i>
+              <span>Company Profiles</span>
+            </a>
+            <a href="#" onclick="switchModule('departments')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="departments">
+              <i class="fa-solid fa-sitemap w-6 text-indigo-400"></i>
+              <span>Departments</span>
+            </a>
+            <a href="#" onclick="switchModule('designations')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="designations">
+              <i class="fa-solid fa-id-badge w-6 text-purple-400"></i>
+              <span>Designations</span>
+            </a>
+            <a href="#" onclick="switchModule('users')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="users">
+              <i class="fa-solid fa-users-gear w-6 text-teal-400"></i>
+              <span>System Users & Roles</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- HR & Workforce -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">HR & Payroll</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('employees')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="employees">
+              <i class="fa-solid fa-user-group w-6 text-emerald-400"></i>
+              <span>Employees Directory</span>
+            </a>
+            <a href="#" onclick="switchModule('attendance')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="attendance">
+              <i class="fa-solid fa-calendar-check w-6 text-emerald-400"></i>
+              <span>Daily Attendance</span>
+            </a>
+            <a href="#" onclick="switchModule('leaveApplications')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="leaveApplications">
+              <i class="fa-solid fa-envelope-open-text w-6 text-emerald-400"></i>
+              <span>Leave Applications</span>
+            </a>
+            <a href="#" onclick="switchModule('payroll')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="payroll">
+              <i class="fa-solid fa-money-check-dollar w-6 text-emerald-400"></i>
+              <span>Payroll & Salary</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- CRM & Trade Partners -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">CRM & Commercial</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('buyers')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="buyers">
+              <i class="fa-solid fa-handshake w-6 text-amber-400"></i>
+              <span>Garment Buyers</span>
+            </a>
+            <a href="#" onclick="switchModule('suppliers')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="suppliers">
+              <i class="fa-solid fa-truck-field w-6 text-amber-400"></i>
+              <span>Material Suppliers</span>
+            </a>
+            <a href="#" onclick="switchModule('customers')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="customers">
+              <i class="fa-solid fa-store w-6 text-amber-400"></i>
+              <span>Wholesale Customers</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Merchandise & Products -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Products & BOM</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('products')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="products">
+              <i class="fa-solid fa-vest-patches w-6 text-sky-400"></i>
+              <span>Garment Styles Catalog</span>
+            </a>
+            <a href="#" onclick="switchModule('fabrics')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="fabrics">
+              <i class="fa-solid fa-scroll w-6 text-sky-400"></i>
+              <span>Fabric Master</span>
+            </a>
+            <a href="#" onclick="switchModule('accessories')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="accessories">
+              <i class="fa-solid fa-box-archive w-6 text-sky-400"></i>
+              <span>Trims & Accessories</span>
+            </a>
+            <a href="#" onclick="switchModule('bom')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="bom">
+              <i class="fa-solid fa-layer-group w-6 text-sky-400"></i>
+              <span>Bill of Materials (BOM)</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Factory Floor Production -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Factory Production</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('productionOrders')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="productionOrders">
+              <i class="fa-solid fa-industry w-6 text-rose-400"></i>
+              <span>Production Orders</span>
+            </a>
+            <a href="#" onclick="switchModule('cutting')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="cutting">
+              <i class="fa-solid fa-scissors w-6 text-rose-400"></i>
+              <span>Cutting Floor</span>
+            </a>
+            <a href="#" onclick="switchModule('sewing')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="sewing">
+              <i class="fa-solid fa-circle-nodes w-6 text-rose-400"></i>
+              <span>Sewing Lines</span>
+            </a>
+            <a href="#" onclick="switchModule('finishing')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="finishing">
+              <i class="fa-solid fa-box-open w-6 text-rose-400"></i>
+              <span>Finishing & Packing</span>
+            </a>
+            <a href="#" onclick="switchModule('qc')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="qc">
+              <i class="fa-solid fa-clipboard-check w-6 text-rose-400"></i>
+              <span>Quality Control (QC)</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Warehouse & Materials -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Warehouse & Inventory</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('warehouses')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="warehouses">
+              <i class="fa-solid fa-warehouse w-6 text-cyan-400"></i>
+              <span>Warehouses</span>
+            </a>
+            <a href="#" onclick="switchModule('rawMaterials')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="rawMaterials">
+              <i class="fa-solid fa-cubes w-6 text-cyan-400"></i>
+              <span>Raw Materials Stock</span>
+            </a>
+            <a href="#" onclick="switchModule('stockMovement')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="stockMovement">
+              <i class="fa-solid fa-arrow-right-arrow-left w-6 text-cyan-400"></i>
+              <span>Stock Movements</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Procurement & Orders -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Procurement & Sales</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('purchaseOrders')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="purchaseOrders">
+              <i class="fa-solid fa-cart-shopping w-6 text-orange-400"></i>
+              <span>Purchase Orders (PO)</span>
+            </a>
+            <a href="#" onclick="switchModule('salesOrders')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="salesOrders">
+              <i class="fa-solid fa-file-contract w-6 text-orange-400"></i>
+              <span>Sales Orders (SO)</span>
+            </a>
+            <a href="#" onclick="switchModule('shipment')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="shipment">
+              <i class="fa-solid fa-ship w-6 text-orange-400"></i>
+              <span>Export Shipments</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Financials & Accounts -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Finance & Accounts</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('accounts')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="accounts">
+              <i class="fa-solid fa-calculator w-6 text-purple-400"></i>
+              <span>Chart of Accounts</span>
+            </a>
+            <a href="#" onclick="switchModule('invoices')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="invoices">
+              <i class="fa-solid fa-file-invoice-dollar w-6 text-purple-400"></i>
+              <span>Invoices & Billing</span>
+            </a>
+            <a href="#" onclick="switchModule('expenses')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="expenses">
+              <i class="fa-solid fa-receipt w-6 text-purple-400"></i>
+              <span>Factory Expenses</span>
+            </a>
+            <a href="#" onclick="switchModule('payments')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="payments">
+              <i class="fa-solid fa-vault w-6 text-purple-400"></i>
+              <span>Payments & Voucher</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Equipment & Assets -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Equipment & Maintenance</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('machines')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="machines">
+              <i class="fa-solid fa-gears w-6 text-slate-400"></i>
+              <span>Sewing Machines</span>
+            </a>
+            <a href="#" onclick="switchModule('maintenance')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="maintenance">
+              <i class="fa-solid fa-wrench w-6 text-slate-400"></i>
+              <span>Maintenance Log</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- System & Config -->
+        <div>
+          <div class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">System Config</div>
+          <nav class="space-y-1">
+            <a href="#" onclick="switchModule('auditLogs')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="auditLogs">
+              <i class="fa-solid fa-shield-halved w-6 text-yellow-400"></i>
+              <span>Security Audit Logs</span>
+            </a>
+            <a href="#" onclick="switchModule('settings')" class="nav-link flex items-center px-3 py-2.5 text-sm rounded-lg hover:bg-slate-800 transition" data-module="settings">
+              <i class="fa-solid fa-sliders w-6 text-slate-400"></i>
+              <span>ERP & Firebase Settings</span>
+            </a>
+          </nav>
+        </div>
+
+      </div>
+
+      <!-- User Footnote -->
+      <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3 overflow-hidden">
+          <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs">
+            SA
+          </div>
+          <div class="truncate">
+            <div class="text-xs font-semibold text-white truncate">Sadat Admin</div>
+            <div class="text-[10px] text-slate-400 truncate">Managing Director</div>
+          </div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Database Connected"></span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 dark:bg-slate-950">
+      
+      <!-- TOP HEADER NAVBAR -->
+      <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 lg:px-6 shadow-sm z-20">
+        
+        <div class="flex items-center space-x-4">
+          <button id="open-sidebar-btn" class="lg:hidden text-slate-600 dark:text-slate-300 hover:text-brand-600 text-xl focus:outline-none">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          
+          <!-- Live Global Search -->
+          <div class="relative hidden sm:block w-72 lg:w-96">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="global-search-input" onkeyup="handleGlobalSearch(this.value)" placeholder="Search styles, orders, buyers, POs..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+            <div id="search-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto p-2"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          
+          <!-- Database Status Pill -->
+          <div id="db-status-pill" class="hidden md:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="db-status-text">Firebase Sync Active</span>
+          </div>
+
+          <!-- Quick Seed Data Button -->
+          <button onclick="triggerDataSeed()" title="Seed Demo Data" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition flex items-center space-x-1">
+            <i class="fa-solid fa-database"></i>
+            <span class="hidden sm:inline">Seed Demo Data</span>
+          </button>
+
+          <!-- Theme Mode Switcher -->
+          <button id="theme-toggle-btn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-moon dark:hidden"></i>
+            <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+          </button>
+
+          <!-- Notifications Bell -->
+          <div class="relative">
+            <button id="notif-btn" onclick="toggleNotifications()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition relative">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center">3</span>
+            </button>
+            
+            <!-- Notifications Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h4 class="font-heading font-bold text-sm">Notifications</h4>
+                <span class="text-xs text-brand-500 font-semibold cursor-pointer" onclick="clearNotifs()">Mark all read</span>
+              </div>
+              <div class="space-y-2 text-xs" id="notif-list">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50">
+                  <div class="font-semibold text-rose-500">QC Alert: Line #4 Defect Rate</div>
+                  <div class="text-slate-500 dark:text-slate-400">Sweater Line 4 reported 3.2% sleeve stitch defects.</div>
+                  <div class="text-[10px] text-slate-400 mt-1">10 mins ago</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50">
+                  <div class="font-semibold text-emerald-500">Sales Order Approved</div>
+                  <div class="text-slate-500 dark:text-slate-400">Zara Order #SO-9942 approved for 50,000 Pcs.</div>
+                  <div class="text-[10px] text-slate-400 mt-1">1 hour ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- PAGE MAIN SCROLLABLE CONTENT -->
+      <main class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6" id="main-content">
+        <!-- Rendered dynamically by JS -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- UNIVERSAL CRUD MODAL -->
+  <div id="crud-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+      <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-title" class="font-heading font-bold text-lg text-slate-800 dark:text-slate-100">Add Record</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="crud-form" onsubmit="handleFormSubmit(event)">
+        <div id="modal-body" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+          <!-- Dynamic Form Inputs -->
+        </div>
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-3">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-500/25 transition">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION ENGINE CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- APPLICATION LOGIC SCRIPT -->
+  <script>
+    /* ==========================================================================
+       1. NODE.JS REST API & SOCKET.IO REALTIME SYNCHRONIZATION ENGINE
+       ========================================================================== */
+    class ERPDatabase {
+      constructor() {
+        this.apiBaseUrl = '/api/v1';
+        this.socket = null;
+        this.data = {};
+        this.token = localStorage.getItem('TEXFLOW_JWT_TOKEN') || '';
+        this.initSocketIO();
+        this.fetchAllCollections();
+      }
+
+      initSocketIO() {
+        try {
+          if (typeof io !== 'undefined') {
+            this.socket = io();
+            this.socket.on('connect', () => {
+              console.log('⚡ Connected to Express + Socket.IO Realtime Engine');
+              this.updatePillStatus(true, "Socket.IO Live Sync");
+            });
+
+            this.socket.on('db:change', (event) => {
+              console.log('📡 Realtime Socket Event Received:', event);
+              showToast(`⚡ Real-time Sync: Document ${event.action}d in ${event.collection}`, "success");
+              
+              this.fetchCollection(event.collection).then(() => {
+                if (currentModuleKey === event.collection || currentModuleKey === 'dashboard') {
+                  refreshCurrentView();
+                }
+              });
+            });
+
+            this.socket.on('disconnect', () => {
+              this.updatePillStatus(false, "Disconnected (Retrying)");
+            });
+          } else {
+            this.updatePillStatus(false, "Local Offline Mode");
+          }
+        } catch (err) {
+          console.warn("Socket.IO client warning:", err);
+          this.updatePillStatus(false, "Local Offline Mode");
+        }
+      }
+
+      updatePillStatus(isLive, label) {
+        const textEl = document.getElementById('db-status-text');
+        const pillEl = document.getElementById('db-status-pill');
+        if (textEl) textEl.innerText = label;
+        if (pillEl) {
+          if (!isLive) {
+            pillEl.classList.remove('bg-emerald-100', 'text-emerald-700', 'border-emerald-300', 'dark:bg-emerald-950/60', 'dark:text-emerald-300');
+            pillEl.classList.add('bg-amber-100', 'text-amber-700', 'border-amber-300', 'dark:bg-amber-950/60', 'dark:text-amber-300');
+          } else {
+            pillEl.classList.remove('bg-amber-100', 'text-amber-700', 'border-amber-300', 'dark:bg-amber-950/60', 'dark:text-amber-300');
+            pillEl.classList.add('bg-emerald-100', 'text-emerald-700', 'border-emerald-300', 'dark:bg-emerald-950/60', 'dark:text-emerald-300');
+          }
+        }
+      }
+
+      async fetchAllCollections() {
+        const keys = Object.keys(MODULE_SCHEMAS);
+        for (const key of keys) {
+          await this.fetchCollection(key);
+        }
+        refreshCurrentView();
+      }
+
+      async fetchCollection(colName) {
+        if (!colName || colName === 'settings') return [];
+        try {
+          const res = await fetch(`${this.apiBaseUrl}/${colName}`, {
+            headers: { 'Authorization': `Bearer ${this.token}` }
+          });
+          if (res.ok) {
+            const json = await res.json();
+            this.data[colName] = (json.data || []).map(item => ({
+              ...item,
+              id: item._id || item.id
+            }));
+          }
+        } catch (err) {
+          console.warn(`Failed to fetch ${colName} from API:`, err);
+        }
+        return this.data[colName] || [];
+      }
+
+      getCollection(colName) {
+        return this.data[colName] || [];
+      }
+
+      async saveRecord(colName, record) {
+        try {
+          const id = record._id || record.id;
+          const url = id ? `${this.apiBaseUrl}/${colName}/${id}` : `${this.apiBaseUrl}/${colName}`;
+          const method = id ? 'PUT' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${this.token}`
+            },
+            body: JSON.stringify(record)
+          });
+
+          if (res.ok) {
+            const json = await res.json();
+            const savedDoc = { ...json.data, id: json.data._id };
+            await this.fetchCollection(colName);
+            return savedDoc;
+          } else {
+            const errJson = await res.json();
+            throw new Error(errJson.message || 'Failed to save record.');
+          }
+        } catch (err) {
+          showToast(`Error saving record: ${err.message}`, "error");
+        }
+      }
+
+      async deleteRecord(colName, id) {
+        try {
+          const res = await fetch(`${this.apiBaseUrl}/${colName}/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${this.token}` }
+          });
+          if (res.ok) {
+            await this.fetchCollection(colName);
+          }
+        } catch (err) {
+          showToast(`Error deleting record: ${err.message}`, "error");
+        }
+      }
+    }
+
+    const db = new ERPDatabase();
+
+    /* ==========================================================================
+       2. MODULE DEFINITIONS & SCHEMAS (40+ ENTITIES MAPPED TO 12 CORE MODULES)
+       ========================================================================== */
+    const MODULE_SCHEMAS = {
+      companies: {
+        title: "Company Profiles",
+        icon: "fa-building",
+        fields: [
+          { name: "companyName", label: "Company Name", type: "text", required: true },
+          { name: "companyCode", label: "Company Code", type: "text", required: true },
+          { name: "tradeLicense", label: "Trade License No", type: "text" },
+          { name: "taxNumber", label: "TIN / VAT Reg", type: "text" },
+          { name: "email", label: "Official Email", type: "email" },
+          { name: "phone", label: "Contact Phone", type: "text" },
+          { name: "status", label: "Status", type: "select", options: ["Active", "Inactive"] }
+        ],
+        cols: ["companyCode", "companyName", "email", "phone", "status"]
+      },
+      departments: {
+        title: "Factory Departments",
+        icon: "fa-sitemap",
+        fields: [
+          { name: "departmentName", label: "Department Name", type: "text", required: true },
+          { name: "description", label: "Scope & Description", type: "text" }
+        ],
+        cols: ["departmentName", "description"]
+      },
+      designations: {
+        title: "Employee Designations",
+        icon: "fa-id-badge",
+        fields: [
+          { name: "designationName", label: "Designation Title", type: "text", required: true },
+          { name: "departmentName", label: "Department", type: "text", required: true }
+        ],
+        cols: ["designationName", "departmentName"]
+      },
+      users: {
+        title: "System Users & Roles",
+        icon: "fa-users-gear",
+        fields: [
+          { name: "fullName", label: "Full Name", type: "text", required: true },
+          { name: "email", label: "Email Address", type: "email", required: true },
+          { name: "role", label: "Access Role", type: "select", options: ["Super Admin", "Merchandiser", "Factory Floor Manager", "QC Supervisor", "Accounts Lead"] },
+          { name: "isActive", label: "Status", type: "select", options: ["Active", "Suspended"] }
+        ],
+        cols: ["fullName", "email", "role", "isActive"]
+      },
+      employees: {
+        title: "Garments Employee Directory",
+        icon: "fa-user-group",
+        fields: [
+          { name: "employeeCode", label: "Employee ID", type: "text", required: true },
+          { name: "firstName", label: "First Name", type: "text", required: true },
+          { name: "lastName", label: "Last Name", type: "text", required: true },
+          { name: "departmentName", label: "Department", type: "text", required: true },
+          { name: "designationName", label: "Designation", type: "text", required: true },
+          { name: "joiningDate", label: "Joining Date", type: "date" },
+          { name: "salary", label: "Basic Monthly Salary ($)", type: "number", required: true },
+          { name: "status", label: "Employment Status", type: "select", options: ["Active", "On Leave", "Resigned"] }
+        ],
+        cols: ["employeeCode", "firstName", "departmentName", "designationName", "salary", "status"]
+      },
+      attendance: {
+        title: "Daily Worker Attendance",
+        icon: "fa-calendar-check",
+        fields: [
+          { name: "employeeCode", label: "Employee ID", type: "text", required: true },
+          { name: "attendanceDate", label: "Date", type: "date", required: true },
+          { name: "checkIn", label: "Check In Time", type: "time" },
+          { name: "checkOut", label: "Check Out Time", type: "time" },
+          { name: "overtime", label: "Overtime (Hrs)", type: "number" },
+          { name: "status", label: "Status", type: "select", options: ["Present", "Late", "Absent", "On Leave"] }
+        ],
+        cols: ["employeeCode", "attendanceDate", "checkIn", "checkOut", "overtime", "status"]
+      },
+      leaveApplications: {
+        title: "Staff Leave Applications",
+        icon: "fa-envelope-open-text",
+        fields: [
+          { name: "employeeCode", label: "Employee Code", type: "text", required: true },
+          { name: "leaveType", label: "Type", type: "select", options: ["Casual", "Medical", "Maternity", "Earned"] },
+          { name: "fromDate", label: "From Date", type: "date", required: true },
+          { name: "toDate", label: "To Date", type: "date", required: true },
+          { name: "reason", label: "Reason", type: "text" },
+          { name: "status", label: "Approval Status", type: "select", options: ["Pending", "Approved", "Rejected"] }
+        ],
+        cols: ["employeeCode", "leaveType", "fromDate", "toDate", "status"]
+      },
+      payroll: {
+        title: "Monthly Payroll Processing",
+        icon: "fa-money-check-dollar",
+        fields: [
+          { name: "employeeCode", label: "Employee Code", type: "text", required: true },
+          { name: "basicSalary", label: "Basic Salary ($)", type: "number", required: true },
+          { name: "overtimePay", label: "Overtime Allowance ($)", type: "number" },
+          { name: "deductions", label: "Tax & Deductions ($)", type: "number" },
+          { name: "netSalary", label: "Net Payable ($)", type: "number", required: true },
+          { name: "paymentStatus", label: "Status", type: "select", options: ["Paid", "Pending", "Processing"] }
+        ],
+        cols: ["employeeCode", "basicSalary", "overtimePay", "netSalary", "paymentStatus"]
+      },
+      buyers: {
+        title: "Garment Buyers & Brands",
+        icon: "fa-handshake",
+        fields: [
+          { name: "buyerCode", label: "Buyer Code", type: "text", required: true },
+          { name: "buyerName", label: "Brand / Buyer Name", type: "text", required: true },
+          { name: "country", label: "Country", type: "text" },
+          { name: "contactPerson", label: "Representative", type: "text" },
+          { name: "email", label: "Contact Email", type: "email" },
+          { name: "status", label: "Status", type: "select", options: ["Active", "Inactive"] }
+        ],
+        cols: ["buyerCode", "buyerName", "country", "contactPerson", "email", "status"]
+      },
+      suppliers: {
+        title: "Material Suppliers Master",
+        icon: "fa-truck-field",
+        fields: [
+          { name: "supplierCode", label: "Supplier Code", type: "text", required: true },
+          { name: "supplierName", label: "Company Name", type: "text", required: true },
+          { name: "category", label: "Supply Category", type: "select", options: ["Yarn & Fabric", "Buttons & Zippers", "Packaging & Labels", "Chemicals & Dyes"] },
+          { name: "paymentTerms", label: "Payment Terms", type: "text" },
+          { name: "phone", label: "Phone", type: "text" }
+        ],
+        cols: ["supplierCode", "supplierName", "category", "paymentTerms", "phone"]
+      },
+      customers: {
+        title: "Wholesale & Retail Buyers",
+        icon: "fa-store",
+        fields: [
+          { name: "customerName", label: "Customer Name", type: "text", required: true },
+          { name: "phone", label: "Phone Number", type: "text" },
+          { name: "email", label: "Email", type: "email" },
+          { name: "country", label: "Country", type: "text" }
+        ],
+        cols: ["customerName", "phone", "email", "country"]
+      },
+      products: {
+        title: "Garment Styles Catalog",
+        icon: "fa-vest-patches",
+        fields: [
+          { name: "sku", label: "Style / Style No", type: "text", required: true },
+          { name: "productName", label: "Garment Item Name", type: "text", required: true },
+          { name: "buyerName", label: "Buyer Brand", type: "text", required: true },
+          { name: "fabricType", label: "Fabric Blend", type: "text" },
+          { name: "color", label: "Colorways", type: "text" },
+          { name: "price", label: "FOB Price ($/Pcs)", type: "number", required: true }
+        ],
+        cols: ["sku", "productName", "buyerName", "fabricType", "color", "price"]
+      },
+      fabrics: {
+        title: "Fabric Stock & Consumption",
+        icon: "fa-scroll",
+        fields: [
+          { name: "fabricName", label: "Fabric Construction", type: "text", required: true },
+          { name: "composition", label: "Composition (e.g. 100% Cotton)", type: "text" },
+          { name: "gsm", label: "Fabric GSM", type: "number" },
+          { name: "color", label: "Color", type: "text" },
+          { name: "stockYards", label: "Stock Available (Yds)", type: "number", required: true }
+        ],
+        cols: ["fabricName", "composition", "gsm", "color", "stockYards"]
+      },
+      accessories: {
+        title: "Trims & Accessories",
+        icon: "fa-box-archive",
+        fields: [
+          { name: "accessoryName", label: "Item Name (Zipper, Button, Tag)", type: "text", required: true },
+          { name: "unit", label: "Unit of Measurement", type: "select", options: ["Gross", "Pcs", "Rolls", "Packets"] },
+          { name: "stock", label: "Current Stock", type: "number", required: true }
+        ],
+        cols: ["accessoryName", "unit", "stock"]
+      },
+      bom: {
+        title: "Bill of Materials (BOM)",
+        icon: "fa-layer-group",
+        fields: [
+          { name: "sku", label: "Garment Style SKU", type: "text", required: true },
+          { name: "fabricConsumption", label: "Fabric Cons (Yds/Dzn)", type: "number", required: true },
+          { name: "trimsCost", label: "Total Trims Cost ($/Dzn)", type: "number", required: true },
+          { name: "cmCost", label: "CM Cost ($/Dzn)", type: "number", required: true }
+        ],
+        cols: ["sku", "fabricConsumption", "trimsCost", "cmCost"]
+      },
+      productionOrders: {
+        title: "Production Orders",
+        icon: "fa-industry",
+        fields: [
+          { name: "productionNo", label: "PO Run Number", type: "text", required: true },
+          { name: "sku", label: "Garment Style SKU", type: "text", required: true },
+          { name: "quantity", label: "Target Order Qty (Pcs)", type: "number", required: true },
+          { name: "startDate", label: "Floor Start Date", type: "date" },
+          { name: "deliveryDate", label: "Target Ship Date", type: "date" },
+          { name: "productionStatus", label: "Stage", type: "select", options: ["Cutting Stage", "Sewing Floor", "Finishing Line", "Completed"] }
+        ],
+        cols: ["productionNo", "sku", "quantity", "startDate", "deliveryDate", "productionStatus"]
+      },
+      cutting: {
+        title: "Cutting Floor Progress",
+        icon: "fa-scissors",
+        fields: [
+          { name: "productionNo", label: "Production Run No", type: "text", required: true },
+          { name: "operator", label: "Cutting Table Lead", type: "text" },
+          { name: "targetQty", label: "Target Cut Pcs", type: "number", required: true },
+          { name: "completedQty", label: "Actual Cut Pcs", type: "number", required: true }
+        ],
+        cols: ["productionNo", "operator", "targetQty", "completedQty"]
+      },
+      sewing: {
+        title: "Sewing Line Monitor",
+        icon: "fa-circle-nodes",
+        fields: [
+          { name: "productionNo", label: "Production Run No", type: "text", required: true },
+          { name: "lineNo", label: "Sewing Line ID", type: "text", required: true },
+          { name: "dailyOutput", label: "Daily Output (Pcs)", type: "number", required: true },
+          { name: "efficiencyRate", label: "Line Efficiency (%)", type: "number" }
+        ],
+        cols: ["productionNo", "lineNo", "dailyOutput", "efficiencyRate"]
+      },
+      finishing: {
+        title: "Finishing & Packing",
+        icon: "fa-box-open",
+        fields: [
+          { name: "productionNo", label: "Production Run No", type: "text", required: true },
+          { name: "packedCartons", label: "Packed Cartons", type: "number", required: true },
+          { name: "completedPcs", label: "Finished Pcs", type: "number", required: true }
+        ],
+        cols: ["productionNo", "packedCartons", "completedPcs"]
+      },
+      qc: {
+        title: "Quality Control (QC)",
+        icon: "fa-clipboard-check",
+        fields: [
+          { name: "productionNo", label: "Production Run No", type: "text", required: true },
+          { name: "inspectedQty", label: "Inspected Pcs", type: "number", required: true },
+          { name: "passedQty", label: "Passed Pcs", type: "number", required: true },
+          { name: "failedQty", label: "Defective Pcs", type: "number", required: true },
+          { name: "remarks", label: "QC Auditor Remarks", type: "text" }
+        ],
+        cols: ["productionNo", "inspectedQty", "passedQty", "failedQty", "remarks"]
+      },
+      warehouses: {
+        title: "Garment Factory Warehouses",
+        icon: "fa-warehouse",
+        fields: [
+          { name: "warehouseName", label: "Warehouse Name", type: "text", required: true },
+          { name: "location", label: "Location", type: "text" },
+          { name: "manager", label: "Warehouse In-Charge", type: "text" }
+        ],
+        cols: ["warehouseName", "location", "manager"]
+      },
+      rawMaterials: {
+        title: "Raw Materials Stock",
+        icon: "fa-cubes",
+        fields: [
+          { name: "materialCode", label: "Item Code", type: "text", required: true },
+          { name: "materialName", label: "Description", type: "text", required: true },
+          { name: "unit", label: "Unit", type: "text" },
+          { name: "currentStock", label: "Available Stock Qty", type: "number", required: true }
+        ],
+        cols: ["materialCode", "materialName", "unit", "currentStock"]
+      },
+      stockMovement: {
+        title: "Inventory Stock Movements",
+        icon: "fa-arrow-right-arrow-left",
+        fields: [
+          { name: "itemRef", label: "Item / Material", type: "text", required: true },
+          { name: "movementType", label: "Movement", type: "select", options: ["Stock In (Received)", "Stock Out (Issued to Floor)", "Return"] },
+          { name: "quantity", label: "Quantity", type: "number", required: true },
+          { name: "referenceNo", label: "PO/Challan No", type: "text" }
+        ],
+        cols: ["itemRef", "movementType", "quantity", "referenceNo"]
+      },
+      purchaseOrders: {
+        title: "Procurement Purchase Orders",
+        icon: "fa-cart-shopping",
+        fields: [
+          { name: "purchaseNo", label: "PO Number", type: "text", required: true },
+          { name: "supplierName", label: "Supplier", type: "text", required: true },
+          { name: "orderDate", label: "Order Date", type: "date" },
+          { name: "grandTotal", label: "Grand Total ($)", type: "number", required: true },
+          { name: "paymentStatus", label: "Payment Status", type: "select", options: ["Pending", "Partial", "Paid"] }
+        ],
+        cols: ["purchaseNo", "supplierName", "orderDate", "grandTotal", "paymentStatus"]
+      },
+      salesOrders: {
+        title: "Buyer Sales Orders",
+        icon: "fa-file-contract",
+        fields: [
+          { name: "orderNumber", label: "Sales Order No", type: "text", required: true },
+          { name: "buyerName", label: "Buyer Brand", type: "text", required: true },
+          { name: "deliveryDate", label: "Target Ex-Factory Date", type: "date" },
+          { name: "totalAmount", label: "Order Total Value ($)", type: "number", required: true },
+          { name: "orderStatus", label: "Status", type: "select", options: ["In Production", "QC Inspection", "Shipped", "Cancelled"] }
+        ],
+        cols: ["orderNumber", "buyerName", "deliveryDate", "totalAmount", "orderStatus"]
+      },
+      shipment: {
+        title: "Export Logistics Shipments",
+        icon: "fa-ship",
+        fields: [
+          { name: "shipmentNo", label: "Shipment Ref No", type: "text", required: true },
+          { name: "buyerName", label: "Buyer Brand", type: "text", required: true },
+          { name: "containerNo", label: "Container Number", type: "text" },
+          { name: "vessel", label: "Vessel Name", type: "text" },
+          { name: "trackingNo", label: "Bill of Lading (B/L) No", type: "text" },
+          { name: "status", label: "Status", type: "select", options: ["On Vessel", "Customs Clearance", "Delivered"] }
+        ],
+        cols: ["shipmentNo", "buyerName", "containerNo", "vessel", "status"]
+      },
+      accounts: {
+        title: "Chart of Accounts",
+        icon: "fa-calculator",
+        fields: [
+          { name: "accountCode", label: "Account Code", type: "text", required: true },
+          { name: "accountName", label: "Account Title", type: "text", required: true },
+          { name: "accountType", label: "Type", type: "select", options: ["Asset", "Liability", "Equity", "Revenue", "Expense"] }
+        ],
+        cols: ["accountCode", "accountName", "accountType"]
+      },
+      invoices: {
+        title: "Billing & Invoices",
+        icon: "fa-file-invoice-dollar",
+        fields: [
+          { name: "invoiceNo", label: "Invoice Number", type: "text", required: true },
+          { name: "buyerName", label: "Customer / Buyer", type: "text", required: true },
+          { name: "amount", label: "Total Amount ($)", type: "number", required: true },
+          { name: "invoiceDate", label: "Invoice Date", type: "date" },
+          { name: "paymentStatus", label: "Payment Status", type: "select", options: ["Unpaid", "Partially Paid", "Paid"] }
+        ],
+        cols: ["invoiceNo", "buyerName", "amount", "invoiceDate", "paymentStatus"]
+      },
+      expenses: {
+        title: "Factory Operating Expenses",
+        icon: "fa-receipt",
+        fields: [
+          { name: "category", label: "Expense Head", type: "select", options: ["Utilities & Power", "Machine Spare Parts", "Dyes & Washing", "Logistics & Freight", "Staff Welfare"] },
+          { name: "amount", label: "Expense Amount ($)", type: "number", required: true },
+          { name: "description", label: "Particulars", type: "text" },
+          { name: "expenseDate", label: "Date", type: "date" }
+        ],
+        cols: ["category", "amount", "description", "expenseDate"]
+      },
+      payments: {
+        title: "Payment Transactions Ledger",
+        icon: "fa-vault",
+        fields: [
+          { name: "paymentNo", label: "Voucher / Txn No", type: "text", required: true },
+          { name: "partyName", label: "Payee / Beneficiary", type: "text", required: true },
+          { name: "amount", label: "Amount ($)", type: "number", required: true },
+          { name: "paymentMethod", label: "Payment Method", type: "select", options: ["Letter of Credit (LC)", "Bank Wire Transfer", "Cheque", "Cash"] }
+        ],
+        cols: ["paymentNo", "partyName", "amount", "paymentMethod"]
+      },
+      machines: {
+        title: "Factory Sewing Machine Registry",
+        icon: "fa-gears",
+        fields: [
+          { name: "machineCode", label: "Machine Tag Code", type: "text", required: true },
+          { name: "machineName", label: "Model / Description", type: "text", required: true },
+          { name: "department", label: "Allocated Floor", type: "text" },
+          { name: "status", label: "Operational Status", type: "select", options: ["Running", "Under Maintenance", "Scrapped"] }
+        ],
+        cols: ["machineCode", "machineName", "department", "status"]
+      },
+      maintenance: {
+        title: "Machine Preventive Maintenance",
+        icon: "fa-wrench",
+        fields: [
+          { name: "machineCode", label: "Machine Code", type: "text", required: true },
+          { name: "maintenanceDate", label: "Service Date", type: "date", required: true },
+          { name: "engineer", label: "Service Tech / Engineer", type: "text" },
+          { name: "remarks", label: "Parts Replaced / Work Done", type: "text" }
+        ],
+        cols: ["machineCode", "maintenanceDate", "engineer", "remarks"]
+      },
+      auditLogs: {
+        title: "Security & Action Audit Trail",
+        icon: "fa-shield-halved",
+        fields: [
+          { name: "userId", label: "User", type: "text", required: true },
+          { name: "action", label: "Executed Action", type: "text", required: true },
+          { name: "module", label: "Target Module", type: "text" }
+        ],
+        cols: ["userId", "action", "module", "createdAt"]
+      },
+      settings: {
+        title: "System & Firebase Configuration",
+        icon: "fa-sliders",
+        customView: true
+      }
+    };
+
+    let currentModuleKey = 'dashboard';
+
+    /* ==========================================================================
+       3. SAMPLE DEMO DATA SEEDER ENGINE
+       ========================================================================== */
+    function triggerDataSeed() {
+      const sampleData = {
+        companies: [
+          { id: "COM-101", companyName: "TEXFLOW Garments Manufacturing Ltd.", companyCode: "TFG-01", email: "info@texflow.com", phone: "+880-1700-112233", status: "Active" }
+        ],
+        departments: [
+          { id: "DEP-101", departmentName: "Cutting & Spreading", description: "Fabric laying, marker printing & laser cutting" },
+          { id: "DEP-102", departmentName: "Sewing Floor Line 1-10", description: "Automated lockstitch & overlock assembly lines" },
+          { id: "DEP-103", departmentName: "Quality Assurance (QA)", description: "In-line & AQL 2.5 final inspection station" },
+          { id: "DEP-104", departmentName: "Washing & Finishing", description: "Industrial garment dyeing, steam pressing & packaging" }
+        ],
+        designations: [
+          { id: "DES-101", designationName: "General Manager Merchandising", departmentName: "Merchandising" },
+          { id: "DES-102", designationName: "Senior Sewing Line Master", departmentName: "Sewing Floor Line 1-10" },
+          { id: "DES-103", designationName: "Lead Quality Inspector", departmentName: "Quality Assurance (QA)" }
+        ],
+        users: [
+          { id: "USR-101", fullName: "Sadat Hossain", email: "admin@texflow.com", role: "Super Admin", isActive: "Active" },
+          { id: "USR-102", fullName: "Kabir Merchandiser", email: "kabir@texflow.com", role: "Merchandiser", isActive: "Active" }
+        ],
+        employees: [
+          { id: "EMP-101", employeeCode: "EMP-8091", firstName: "Rahim", lastName: "Uddin", departmentName: "Sewing Floor Line 1-10", designationName: "Senior Sewing Operator", salary: 380, status: "Active" },
+          { id: "EMP-102", employeeCode: "EMP-8092", firstName: "Fatema", lastName: "Begum", departmentName: "Quality Assurance (QA)", designationName: "Quality Inspector", salary: 420, status: "Active" },
+          { id: "EMP-103", employeeCode: "EMP-8093", firstName: "Tariqul", lastName: "Islam", departmentName: "Cutting & Spreading", designationName: "Cutting Machine Operator", salary: 350, status: "Active" }
+        ],
+        attendance: [
+          { id: "ATT-101", employeeCode: "EMP-8091", attendanceDate: new Date().toISOString().split('T')[0], checkIn: "08:00", checkOut: "17:00", overtime: 2, status: "Present" },
+          { id: "ATT-102", employeeCode: "EMP-8092", attendanceDate: new Date().toISOString().split('T')[0], checkIn: "08:15", checkOut: "17:00", overtime: 1, status: "Late" }
+        ],
+        buyers: [
+          { id: "BUY-101", buyerCode: "HM-SWE", buyerName: "H&M Hennes & Mauritz", country: "Sweden", contactPerson: "Sven Lindqvist", email: "sven@hm.com", status: "Active" },
+          { id: "BUY-102", buyerCode: "ZARA-ESP", buyerName: "Inditex / ZARA", country: "Spain", contactPerson: "Maria Gonzalez", email: "maria@inditex.com", status: "Active" },
+          { id: "BUY-103", buyerCode: "UNIQLO-JPN", buyerName: "Uniqlo Fast Retailing", country: "Japan", contactPerson: "Kenji Sato", email: "kenji@uniqlo.jp", status: "Active" }
+        ],
+        suppliers: [
+          { id: "SUP-101", supplierCode: "APX-MILLS", supplierName: "Apex Textile Spinning Mills", category: "Yarn & Fabric", paymentTerms: "LC 90 Days", phone: "+880-2-998877" },
+          { id: "SUP-102", supplierCode: "YKK-ZIP", supplierName: "YKK Zipper Fastening Ltd.", category: "Buttons & Zippers", paymentTerms: "Net 30", phone: "+880-2-554433" }
+        ],
+        products: [
+          { id: "PRD-101", sku: "POLO-COTTON-501", productName: "Men's Pique Cotton Polo Shirt", buyerName: "H&M Hennes & Mauritz", fabricType: "100% Combed Cotton Pique 220 GSM", color: "Navy Blue / Off-White", price: 4.85 },
+          { id: "PRD-102", sku: "DENIM-JEANS-902", productName: "Slim Fit Stretch Denim Jeans", buyerName: "Inditex / ZARA", fabricType: "98% Cotton 2% Elastane 12 oz", color: "Vintage Indigo Wash", price: 9.40 }
+        ],
+        productionOrders: [
+          { id: "PROD-9001", productionNo: "PR-2026-001", sku: "POLO-COTTON-501", quantity: 25000, startDate: "2026-07-01", deliveryDate: "2026-08-15", productionStatus: "Sewing Floor" },
+          { id: "PROD-9002", productionNo: "PR-2026-002", sku: "DENIM-JEANS-902", quantity: 18000, startDate: "2026-07-10", deliveryDate: "2026-08-30", productionStatus: "Cutting Stage" }
+        ],
+        cutting: [
+          { id: "CUT-101", productionNo: "PR-2026-001", operator: "Tariqul Islam", targetQty: 25000, completedQty: 25000 }
+        ],
+        sewing: [
+          { id: "SEW-101", productionNo: "PR-2026-001", lineNo: "Line #04", dailyOutput: 1850, efficiencyRate: 88.5 }
+        ],
+        qc: [
+          { id: "QC-101", productionNo: "PR-2026-001", inspectedQty: 5000, passedQty: 4940, failedQty: 60, remarks: "Minor thread tension adjustment on collar hem" }
+        ],
+        purchaseOrders: [
+          { id: "PO-101", purchaseNo: "PO-88401", supplierName: "Apex Textile Spinning Mills", orderDate: "2026-06-15", grandTotal: 42500, paymentStatus: "Paid" }
+        ],
+        salesOrders: [
+          { id: "SO-101", orderNumber: "SO-99401", buyerName: "H&M Hennes & Mauritz", deliveryDate: "2026-08-15", totalAmount: 121250, orderStatus: "In Production" }
+        ],
+        accounts: [
+          { id: "ACC-101", accountCode: "1001", accountName: "Standard Chartered Factory Operating Bank Acc", accountType: "Asset" },
+          { id: "ACC-102", accountCode: "4001", accountName: "Export Apparel Revenue", accountType: "Revenue" },
+          { id: "ACC-103", accountCode: "5001", accountName: "Raw Material Fabric Purchase Cost", accountType: "Expense" }
+        ],
+        invoices: [
+          { id: "INV-101", invoiceNo: "INV-2026-09", buyerName: "H&M Hennes & Mauritz", amount: 60625, invoiceDate: "2026-07-15", paymentStatus: "Partially Paid" }
+        ]
+      };
+
+    async function triggerDataSeed() {
+      try {
+        showToast("Seeding database via Express REST API...", "info");
+        const res = await fetch('/api/v1/seed', { method: 'POST' });
+        if (res.ok) {
+          showToast("MongoDB ERP Database Seeded Successfully!", "success");
+          await db.fetchAllCollections();
+          refreshCurrentView();
+        } else {
+          showToast("Failed to seed database.", "error");
+        }
+      } catch (err) {
+        showToast(`Seeding Error: ${err.message}`, "error");
+      }
+    }
+
+    /* ==========================================================================
+       4. UI VIEW RENDERER & ROUTER ENGINE
+       ========================================================================== */
+    function switchModule(moduleKey) {
+      currentModuleKey = moduleKey;
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.module === moduleKey) {
+          link.classList.add('nav-item-active');
+        } else {
+          link.classList.remove('nav-item-active');
+        }
+      });
+      refreshCurrentView();
+    }
+
+    function refreshCurrentView() {
+      const container = document.getElementById('main-content');
+      if (currentModuleKey === 'dashboard') {
+        container.innerHTML = renderDashboardHTML();
+        initDashboardCharts();
+      } else if (currentModuleKey === 'settings') {
+        container.innerHTML = renderSettingsHTML();
+      } else {
+        container.innerHTML = renderModuleHTML(currentModuleKey);
+      }
+    }
+
+    /* ==========================================================================
+       5. DASHBOARD VIEW & CHART JS VISUALIZATIONS
+       ========================================================================== */
+    function renderDashboardHTML() {
+      const buyers = db.getCollection('buyers');
+      const salesOrders = db.getCollection('salesOrders');
+      const prodOrders = db.getCollection('productionOrders');
+      const employees = db.getCollection('employees');
+
+      const totalRevenue = salesOrders.reduce((sum, item) => sum + Number(item.totalAmount || 0), 0);
+      const totalGarmentsTarget = prodOrders.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+
+      return `
+        <!-- Dashboard Top Header Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-slate-900 dark:text-white">Executive Plant Overview</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Real-time Garment Production KPIs, Commercial Financials & Floor Performance</p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <i class="fa-solid fa-clock mr-1"></i> Shift A (Morning Line Active)
+            </span>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Garment Export Revenue</span>
+                <h3 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white mt-1">$${totalRevenue.toLocaleString()}</h3>
+                <span class="text-xs font-semibold text-emerald-500 flex items-center mt-1">
+                  <i class="fa-solid fa-arrow-trend-up mr-1"></i> +14.2% vs last month
+                </span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-sack-dollar"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Export Orders</span>
+                <h3 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white mt-1">${salesOrders.length} Orders</h3>
+                <span class="text-xs font-semibold text-sky-500 flex items-center mt-1">
+                  <i class="fa-solid fa-box-archive mr-1"></i> ${totalGarmentsTarget.toLocaleString()} Pcs Target
+                </span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-file-contract"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Global Buyer Brands</span>
+                <h3 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white mt-1">${buyers.length} Brands</h3>
+                <span class="text-xs font-semibold text-indigo-500 flex items-center mt-1">
+                  <i class="fa-solid fa-earth-americas mr-1"></i> H&M, ZARA, Uniqlo
+                </span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-handshake"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Factory Workforce</span>
+                <h3 class="font-heading font-extrabold text-2xl text-slate-900 dark:text-white mt-1">${employees.length} Staff</h3>
+                <span class="text-xs font-semibold text-emerald-500 flex items-center mt-1">
+                  <i class="fa-solid fa-circle-check mr-1"></i> 96.8% Attendance Today
+                </span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-user-group"></i>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Charts Grid Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Line Chart: Sewing Floor Daily Output -->
+          <div class="lg:col-span-2 glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-heading font-bold text-base text-slate-900 dark:text-white">Sewing Line Daily Output & Target vs Actual</h4>
+              <span class="text-xs text-slate-400">Pcs / Shift</span>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="sewing-output-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Doughnut Chart: Order Status Breakdown -->
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-heading font-bold text-base text-slate-900 dark:text-white">Order Pipeline Status</h4>
+              <i class="fa-solid fa-chart-pie text-slate-400"></i>
+            </div>
+            <div class="h-64 relative flex items-center justify-center">
+              <canvas id="orders-pie-chart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Financial & Stock Analytics Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h4 class="font-heading font-bold text-base text-slate-900 dark:text-white">Monthly Revenue vs Factory Operating Expense</h4>
+            <div class="h-60 relative">
+              <canvas id="financials-bar-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h4 class="font-heading font-bold text-base text-slate-900 dark:text-white">Quality Control (QC) Pass vs Defect Rate</h4>
+            <div class="h-60 relative">
+              <canvas id="qc-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+      // 1. Sewing Output Line Chart
+      const ctx1 = document.getElementById('sewing-output-chart');
+      if (ctx1) {
+        new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            datasets: [
+              {
+                label: 'Actual Sewing Output (Pcs)',
+                data: [12400, 13800, 14200, 13900, 15100, 16000],
+                borderColor: '#0284c7',
+                backgroundColor: 'rgba(2, 132, 199, 0.15)',
+                fill: true,
+                tension: 0.4
+              },
+              {
+                label: 'Target Plan (Pcs)',
+                data: [13000, 13000, 14000, 14000, 15000, 15000],
+                borderColor: '#6366f1',
+                borderDash: [5, 5],
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: textColor }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // 2. Orders Doughnut Chart
+      const ctx2 = document.getElementById('orders-pie-chart');
+      if (ctx2) {
+        new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['In Cutting', 'Sewing Floor', 'Finishing / Packing', 'Shipped'],
+            datasets: [{
+              data: [3, 5, 2, 8],
+              backgroundColor: ['#38bdf8', '#fbbf24', '#a855f7', '#10b981']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+          }
+        });
+      }
+
+      // 3. Financials Bar Chart
+      const ctx3 = document.getElementById('financials-bar-chart');
+      if (ctx3) {
+        new Chart(ctx3, {
+          type: 'bar',
+          data: {
+            labels: ['Mar', 'Apr', 'May', 'Jun', 'Jul'],
+            datasets: [
+              { label: 'Export Inflow ($)', data: [95000, 110000, 125000, 140000, 185000], backgroundColor: '#10b981' },
+              { label: 'Factory Expenses ($)', data: [62000, 71000, 79000, 84000, 92000], backgroundColor: '#f43f5e' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: textColor }, grid: { color: gridColor } },
+              y: { ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // 4. Quality Control Chart
+      const ctx4 = document.getElementById('qc-chart');
+      if (ctx4) {
+        new Chart(ctx4, {
+          type: 'radar',
+          data: {
+            labels: ['Stitching Hem', 'Button Security', 'Color Fastness', 'Measurement Accuracy', 'Embroidery Finish'],
+            datasets: [{
+              label: 'Passed Inspection Grade (%)',
+              data: [98.5, 99.1, 97.8, 98.2, 99.5],
+              borderColor: '#6366f1',
+              backgroundColor: 'rgba(99, 102, 241, 0.2)'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { r: { ticks: { color: textColor }, grid: { color: gridColor } } }
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       6. DYNAMIC MODULE VIEWS & TABLE CRUD RENDERING
+       ========================================================================== */
+    function renderModuleHTML(colKey) {
+      const config = MODULE_SCHEMAS[colKey];
+      if (!config) return `<div class="p-6 text-red-500">Module Schema configuration not found.</div>`;
+
+      const records = db.getCollection(colKey);
+
+      return `
+        <!-- View Title & Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl">
+              <i class="fa-solid ${config.icon}"></i>
+            </div>
+            <div>
+              <h2 class="font-heading font-bold text-2xl text-slate-900 dark:text-white">${config.title}</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Total ${records.length} Records in System</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button onclick="exportExcel('${colKey}')" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition flex items-center space-x-1.5">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Excel Export</span>
+            </button>
+            <button onclick="exportPDF('${colKey}')" class="px-3 py-2 text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition flex items-center space-x-1.5">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>PDF Report</span>
+            </button>
+            <button onclick="openModal('${colKey}')" class="px-4 py-2 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-500/30 transition flex items-center space-x-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Record</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="relative w-full sm:w-80">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="table-search-input" onkeyup="filterTable(this.value, '${colKey}')" placeholder="Search in ${config.title}..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          </div>
+          <div class="text-xs text-slate-400 font-medium">
+            Showing all synced real-time entries
+          </div>
+        </div>
+
+        <!-- Data Table Card -->
+        <div id="table-print-area" class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-heading text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3.5 px-4"># ID</th>
+                  ${config.cols.map(c => `<th class="py-3.5 px-4">${formatColHeader(c)}</th>`).join('')}
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-200" id="table-body">
+                ${records.length === 0 ? `
+                  <tr>
+                    <td colspan="${config.cols.length + 2}" class="py-12 text-center text-slate-400">
+                      <i class="fa-solid fa-inbox text-4xl mb-2"></i>
+                      <div>No records found in ${config.title}. Click "Add Record" to create one.</div>
+                    </td>
+                  </tr>
+                ` : records.map(row => `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-4 font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">${row.id}</td>
+                    ${config.cols.map(c => `<td class="py-3.5 px-4">${renderTableCell(row[c])}</td>`).join('')}
+                    <td class="py-3.5 px-4 text-right space-x-1">
+                      <button onclick="editRecord('${colKey}', '${row.id}')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-brand-500 hover:text-white transition" title="Edit">
+                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                      </button>
+                      <button onclick="confirmDelete('${colKey}', '${row.id}')" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-500 hover:text-white transition" title="Delete">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatColHeader(str) {
+      return str.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+    }
+
+    function renderTableCell(val) {
+      if (val === undefined || val === null) return '-';
+      if (typeof val === 'string' && (val === 'Active' || val === 'Paid' || val === 'Present' || val === 'Approved' || val === 'Shipped' || val === 'Completed')) {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">${val}</span>`;
+      }
+      if (typeof val === 'string' && (val === 'Pending' || val === 'In Production' || val === 'Late' || val === 'Processing' || val === 'Cutting Stage' || val === 'Sewing Floor')) {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-800">${val}</span>`;
+      }
+      if (typeof val === 'string' && (val === 'Inactive' || val === 'Suspended' || val === 'Absent' || val === 'Rejected' || val === 'Unpaid' || val === 'Cancelled')) {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-300 dark:border-rose-800">${val}</span>`;
+      }
+      return val;
+    }
+
+    function filterTable(query, colKey) {
+      const q = query.toLowerCase();
+      const rows = document.querySelectorAll('#table-body tr');
+      rows.forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    /* ==========================================================================
+       7. UNIVERSAL FORM & MODAL HANDLER
+       ========================================================================== */
+    let editingRecordId = null;
+
+    function openModal(colKey, recordId = null) {
+      const config = MODULE_SCHEMAS[colKey];
+      if (!config) return;
+
+      editingRecordId = recordId;
+      const modal = document.getElementById('crud-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      title.innerText = recordId ? `Edit ${config.title} Record` : `Create New ${config.title}`;
+      
+      let existing = {};
+      if (recordId) {
+        existing = db.getCollection(colKey).find(r => r.id === recordId) || {};
+      }
+
+      body.innerHTML = config.fields.map(f => {
+        const val = existing[f.name] !== undefined ? existing[f.name] : '';
+        if (f.type === 'select') {
+          return `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">${f.label} ${f.required ? '*' : ''}</label>
+              <select name="${f.name}" ${f.required ? 'required' : ''} class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                ${f.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">${f.label} ${f.required ? '*' : ''}</label>
+            <input type="${f.type}" name="${f.name}" value="${val}" ${f.required ? 'required' : ''} class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('crud-modal').classList.add('hidden');
+      editingRecordId = null;
+    }
+
+    function editRecord(colKey, id) {
+      openModal(colKey, id);
+    }
+
+    async function confirmDelete(colKey, id) {
+      if (confirm(`Are you sure you want to delete record #${id}?`)) {
+        await db.deleteRecord(colKey, id);
+        showToast("Record deleted successfully", "error");
+        refreshCurrentView();
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const record = {};
+
+      formData.forEach((val, key) => {
+        record[key] = val;
+      });
+
+      if (editingRecordId) {
+        record.id = editingRecordId;
+        record._id = editingRecordId;
+      }
+
+      await db.saveRecord(currentModuleKey, record);
+      closeModal();
+      showToast(editingRecordId ? "Record updated successfully" : "Record created successfully", "success");
+      refreshCurrentView();
+    }
+
+    /* ==========================================================================
+       8. EXPORT TO EXCEL & PDF UTILITIES
+       ========================================================================== */
+    function exportExcel(colKey) {
+      const records = db.getCollection(colKey);
+      if (!records.length) {
+        showToast("No data to export", "error");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(records);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, colKey);
+      XLSX.writeFile(wb, `TEXFLOW_ERP_${colKey}_Export.xlsx`);
+      showToast("Excel spreadsheet generated!", "success");
+    }
+
+    function exportPDF(colKey) {
+      const element = document.getElementById('table-print-area');
+      if (!element) return;
+      const opt = {
+        margin:       0.5,
+        filename:     `TEXFLOW_ERP_${colKey}_Report.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+      };
+      html2pdf().set(opt).from(element).save();
+      showToast("PDF Report downloading...", "success");
+    }
+
+    /* ==========================================================================
+       9. SYSTEM SETTINGS & FIREBASE CONFIG RENDERER
+       ========================================================================== */
+    function renderSettingsHTML() {
+      const currentConfig = JSON.parse(localStorage.getItem('FIREBASE_CONFIG')) || defaultFirebaseConfig;
+
+      return `
+        <div class="space-y-6 max-w-4xl">
+          <div>
+            <h2 class="font-heading font-bold text-2xl text-slate-900 dark:text-white">ERP System & Firebase Settings</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Configure database credentials, export settings & company preferences</p>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-slate-900 dark:text-white flex items-center space-x-2">
+              <i class="fa-solid fa-fire text-amber-500"></i>
+              <span>Firebase Realtime Database Credentials</span>
+            </h3>
+            <p class="text-xs text-slate-500">Enter your Firebase Web App credentials to activate real-time cross-device database synchronization.</p>
+            
+            <form onsubmit="saveFirebaseSettings(event)" class="space-y-4 pt-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Key</label>
+                  <input type="text" id="cfg-apiKey" value="${currentConfig.apiKey || ''}" class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Database URL (RTDB)</label>
+                  <input type="text" id="cfg-databaseURL" value="${currentConfig.databaseURL || ''}" class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Project ID</label>
+                  <input type="text" id="cfg-projectId" value="${currentConfig.projectId || ''}" class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Auth Domain</label>
+                  <input type="text" id="cfg-authDomain" value="${currentConfig.authDomain || ''}" class="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-3 pt-2">
+                <button type="submit" class="px-5 py-2.5 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-500/25 transition">
+                  Save Firebase Config & Reconnect
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveFirebaseSettings(e) {
+      e.preventDefault();
+      const cfg = {
+        apiKey: document.getElementById('cfg-apiKey').value,
+        databaseURL: document.getElementById('cfg-databaseURL').value,
+        projectId: document.getElementById('cfg-projectId').value,
+        authDomain: document.getElementById('cfg-authDomain').value
+      };
+      localStorage.setItem('FIREBASE_CONFIG', JSON.stringify(cfg));
+      showToast("Firebase Config saved! Reloading application...", "success");
+      setTimeout(() => location.reload(), 1500);
+    }
+
+    /* ==========================================================================
+       10. GLOBAL SEARCH & TOAST NOTIFICATION HELPERS
+       ========================================================================== */
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById('search-dropdown');
+      if (!query || query.length < 2) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const q = query.toLowerCase();
+      let matches = [];
+
+      Object.keys(MODULE_SCHEMAS).forEach(colKey => {
+        const records = db.getCollection(colKey);
+        records.forEach(r => {
+          const str = JSON.stringify(r).toLowerCase();
+          if (str.includes(q)) {
+            matches.push({ colKey, title: MODULE_SCHEMAS[colKey].title, item: r });
+          }
+        });
+      });
+
+      if (!matches.length) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400">No matching records found for "${query}"</div>`;
+      } else {
+        dropdown.innerHTML = matches.slice(0, 8).map(m => `
+          <div onclick="switchModule('${m.colKey}'); document.getElementById('search-dropdown').classList.add('hidden');" class="p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">${m.item.id || m.item.sku || m.item.companyName || m.item.buyerName || 'Record'}</div>
+              <div class="text-[10px] text-slate-400">${m.title}</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </div>
+        `).join('');
+      }
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function toggleNotifications() {
+      const drop = document.getElementById('notif-dropdown');
+      drop.classList.toggle('hidden');
+    }
+
+    function clearNotifs() {
+      document.getElementById('notif-badge').innerText = '0';
+      document.getElementById('notif-list').innerHTML = `<div class="text-slate-400 text-center py-4">No unread notifications</div>`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = type === "success" ? "bg-emerald-600 text-white" : type === "error" ? "bg-rose-600 text-white" : "bg-slate-800 text-white";
+      const icon = type === "success" ? "fa-circle-check" : type === "error" ? "fa-circle-exclamation" : "fa-info-circle";
+
+      toast.className = `pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-2xl shadow-2xl ${colors} text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i> <span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    /* ==========================================================================
+       11. INITIALIZATION & EVENT LISTENERS
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        sidebar.classList.remove('-translate-x-full');
+      });
+      document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+      });
+
+      // Dark Mode Switcher
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      themeBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        refreshCurrentView();
+      });
+
+      // Seed initial sample data if completely empty
+      if (Object.keys(db.data).length === 0) {
+        triggerDataSeed();
+      } else {
+        switchModule('dashboard');
+      }
+    });
+  </script>
+</body>
+</html>

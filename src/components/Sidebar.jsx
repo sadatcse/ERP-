@@ -126,8 +126,9 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar, mode }) => {
     return items
       .map((item) => {
         if (!item.children) {
-          // If it's a standalone parent link, check its route permission
-          return allowedRoutes.includes(item.path) ? item : null;
+          // Allow home and login routes to bypass, check others against allowedRoutes
+          const isDefaultRoute = item.path === "/dashboard/home" || item.path === "/";
+          return (isDefaultRoute || allowedRoutes.includes(item.path)) ? item : null;
         }
 
         // Parent item with submenus: filter valid children by permission

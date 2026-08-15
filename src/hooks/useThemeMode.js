@@ -32,6 +32,7 @@ export default function useThemeMode() {
       localStorage.setItem(THEME_KEY, mode);
       localStorage.setItem(MANUAL_KEY, isManual ? "true" : "false");
       document.documentElement.classList.toggle("dark", mode === "dark");
+      document.documentElement.setAttribute("data-theme", mode);
     }
   }, [mode, isManual]);
 

@@ -111,7 +111,7 @@ const PermissionItem = ({ item, groupName, role, initialPermissions, onPermissio
                     className="sr-only peer"
                     disabled={isSaving}
                   />
-                  <div className="w-8 h-4 bg-brand-beige/60 dark:bg-brand-dark-grey/60 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#346E36]"></div>
+                  <div className="w-8 h-4 bg-brand-beige/60 dark:bg-brand-dark-grey/60 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-brand-primary"></div>
                 </label>
               </div>
             </div>
@@ -317,7 +317,7 @@ const UserPermission = () => {
               initial={{ opacity: 0, y: -50 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -50 }}
-              className="fixed top-6 right-6 z-50 flex items-center gap-2 bg-[#346E36] text-white px-4 py-3 rounded-2xl shadow-xl border border-white/10"
+              className="fixed top-6 right-6 z-50 flex items-center gap-2 bg-brand-primary text-white px-4 py-3 rounded-2xl shadow-xl border border-white/10"
             >
               <FiCheckCircle className="text-lg text-white" />
               <span className="text-xs font-semibold uppercase tracking-wider">Changes Autosaved</span>

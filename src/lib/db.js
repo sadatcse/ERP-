@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import ControlSettings from "@/models/ControlSettings";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -21,19 +20,12 @@ async function dbConnect() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      connectTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 10000,
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {
-      // Dynamically fetch and set system-wide Node.js TZ environment variable
-      try {
-        ControlSettings.findOne({}).then(settings => {
-          if (settings && settings.timeZone) {
-            process.env.TZ = settings.timeZone;
-          }
-        }).catch(err => console.error("Error setting Node timezone on DB connect:", err));
-      } catch (e) {
-        console.warn("Dynamic timezone set failed:", e);
-      }
       return mongooseInstance;
     });
   }

@@ -45,6 +45,9 @@ if (typeof window !== "undefined") {
   }
 }
 
+import { Provider } from "react-redux";
+import { store } from "../redux/store";
+
 export default function Providers({ children }) {
   const [queryClient] = useState(
     () =>
@@ -64,29 +67,16 @@ export default function Providers({ children }) {
     Promise.resolve().then(() => {
       setMounted(true);
     });
-    // Fetch dynamic timezone settings
-    const fetchTz = async () => {
-      try {
-        const res = await fetch("/api/settings/controls");
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.timeZone) {
-            window.__SYSTEM_TIMEZONE__ = data.timeZone;
-          }
-        }
-      } catch (err) {
-        console.error("Error fetching system timezone:", err);
-      }
-    };
-    fetchTz();
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        {mounted ? children : <div className="min-h-screen bg-brand-offwhite dark:bg-brand-charcoal" />}
-        <ToastContainer position="top-right" autoClose={3000} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          {mounted ? children : <div className="min-h-screen bg-slate-900" />}
+          <ToastContainer position="top-right" autoClose={3000} />
+        </AuthProvider>
+      </QueryClientProvider>
+    </Provider>
   );
 }

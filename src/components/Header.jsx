@@ -5,11 +5,10 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { FaUserCircle } from "react-icons/fa";
 import { RiMenuFold4Fill as RiFoldIcon } from "react-icons/ri";
-import { MdMenu, MdSearch, MdDarkMode, MdLightMode, MdTableRestaurant, MdReceiptLong, MdDashboard } from "react-icons/md";
+import { MdMenu, MdSearch, MdDarkMode, MdLightMode } from "react-icons/md";
 import { FiBell, FiCheck } from "react-icons/fi";
 import { AuthContext } from "@/providers/AuthProvider";
 import useThemeMode from "@/hooks/useThemeMode";
-import useAxiosSecure from "@/hooks/useAxiosSecure";
 
 const getMockNotifications = () => [
   {
@@ -41,24 +40,13 @@ const Header = ({ isSidebarOpen, toggleSidebar }) => {
   const [notifications, setNotifications] = useState([]);
   
   const { user, logoutUser } = useContext(AuthContext);
-  const axiosSecure = useAxiosSecure();
   const router = useRouter();
   const pathname = usePathname();
   const { mode, toggleMode, loading } = useThemeMode();
 
-  const fetchNotifications = useCallback(async () => {
-    try {
-      const { data } = await axiosSecure.get("/lost-found/notifications");
-      if (Array.isArray(data)) {
-        setNotifications(data);
-      } else {
-        setNotifications(getMockNotifications());
-      }
-    } catch (err) {
-      console.log("Failed to fetch backend notifications, using fallback list:", err);
-      setNotifications(getMockNotifications());
-    }
-  }, [axiosSecure]);
+  const fetchNotifications = useCallback(() => {
+    setNotifications(getMockNotifications());
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -66,29 +54,14 @@ const Header = ({ isSidebarOpen, toggleSidebar }) => {
     }
   }, [user, fetchNotifications]);
 
-  const handleMarkAsRead = async (id) => {
-    if (id.startsWith("mock-")) {
-      setNotifications(prev => prev.map(n => n._id === id ? { ...n, read: true } : n));
-      return;
-    }
-    try {
-      await axiosSecure.put("/lost-found/notifications", { id });
-      setNotifications(prev => prev.map(n => n._id === id ? { ...n, read: true } : n));
-    } catch (err) {
-      console.error("Failed to mark notification as read:", err);
-    }
+  const handleMarkAsRead = (id) => {
+    setNotifications(prev =>
+      prev.map(n => (n._id === id ? { ...n, read: true } : n))
+    );
   };
 
-  const handleMarkAllRead = async () => {
-    try {
-      const hasRealNotifs = notifications.some(n => !n._id.startsWith("mock-"));
-      if (hasRealNotifs) {
-        await axiosSecure.put("/lost-found/notifications", { markAllRead: true });
-      }
-      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    } catch (err) {
-      console.error("Failed to mark all notifications as read:", err);
-    }
+  const handleMarkAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
   const handleSignOut = async () => {
@@ -120,51 +93,8 @@ const Header = ({ isSidebarOpen, toggleSidebar }) => {
         </div>
       </div>
 
-      {/* Quick Links */}
-      <div className="hidden lg:flex items-center gap-1">
-        <Link
-          href="/dashboard/front-desk"
-          onClick={(e) => {
-            if (pathname === "/dashboard/front-desk") {
-              e.preventDefault();
-              window.location.href = "/dashboard/front-desk";
-            }
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-charcoal dark:text-brand-offwhite hover:bg-brand-primary/10 dark:hover:bg-brand-dark-grey transition-colors duration-200"
-        >
-          <MdDashboard className="text-sm text-brand-primary" />
-          Front Desk
-        </Link>
-        <Link
-          href="/dashboard/tables/view"
-          onClick={(e) => {
-            if (pathname === "/dashboard/tables/view") {
-              e.preventDefault();
-              window.location.href = "/dashboard/tables/view";
-            }
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-charcoal dark:text-brand-offwhite hover:bg-brand-primary/10 dark:hover:bg-brand-dark-grey transition-colors duration-200"
-        >
-          <MdTableRestaurant className="text-sm text-brand-primary" />
-          Table View
-        </Link>
-        <Link
-          href="/dashboard/pos"
-          onClick={(e) => {
-            if (pathname === "/dashboard/pos") {
-              e.preventDefault();
-              window.location.href = "/dashboard/pos";
-            }
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-charcoal dark:text-brand-offwhite hover:bg-brand-primary/10 dark:hover:bg-brand-dark-grey transition-colors duration-200"
-        >
-          <MdReceiptLong className="text-sm text-brand-primary" />
-          POS
-        </Link>
-      </div>
-
       <div className="flex items-center gap-4">
-        {/* Theme switch button (icon changes by mode) */}
+        {/* Theme switch button */}
         <button
           onClick={toggleMode}
           disabled={loading}
@@ -258,19 +188,12 @@ const Header = ({ isSidebarOpen, toggleSidebar }) => {
               </div>
 
               <div className="p-2 border-t border-brand-beige/50 dark:border-brand-dark-grey/50 text-center bg-brand-offwhite/50 dark:bg-brand-charcoal/50">
-                <Link
-                  href="/dashboard/lost-found/settings"
-                  onClick={(e) => {
-                    setNotifOpen(false);
-                    if (pathname === "/dashboard/lost-found/settings") {
-                      e.preventDefault();
-                      window.location.href = "/dashboard/lost-found/settings";
-                    }
-                  }}
-                  className="text-[10px] text-brand-primary dark:text-brand-sage font-bold hover:underline"
+                <button
+                  onClick={() => setNotifOpen(false)}
+                  className="w-full text-[10px] text-brand-primary dark:text-brand-sage font-bold hover:underline py-1"
                 >
-                  View All Notifications
-                </Link>
+                  Close
+                </button>
               </div>
             </div>
           )}
